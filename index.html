@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MechEng Pro - Engineering Chatbot</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #e74c3c;
+            --accent: #3498db;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --gray: #95a5a6;
+            --success: #2ecc71;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 90vh;
+            position: relative;
+        }
+        
+        /* Introduction Popup */
+        .intro-popup {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 1;
+            transition: opacity 0.5s ease;
+        }
+        
+        .popup-content {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+            transform: scale(1);
+            transition: transform 0.5s ease;
+        }
+        
+        .popup-content h2 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+        }
+        
+        .popup-content p {
+            margin-bottom: 15px;
+            line-height: 1.6;
+            color: var(--dark);
+        }
+        
+        .popup-content .highlight {
+            color: var(--secondary);
+            font-weight: 600;
+        }
+        
+        .popup-button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-top: 20px;
+            transition: background 0.3s;
+        }
+        
+        .popup-button:hover {
+            background: #1a252f;
+        }
+        
+        .fade-out {
+            opacity: 0;
+        }
+        
+        .scale-down {
+            transform: scale(0.9);
+        }
+        
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 4px solid var(--secondary);
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            margin-right: 15px;
+            background: var(--secondary);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+        }
+        
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+        }
+        
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .chat-header {
+            padding: 15px 20px;
+            background: var(--light);
+            border-bottom: 1px solid #ddd;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .status {
+            display: flex;
+            align-items: center;
+            color: var(--success);
+            font-weight: 500;
+        }
+        
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            background: var(--success);
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100" height="100" fill="white"/><path d="M0,0 L100,100 M100,0 L0,100" stroke="rgba(236, 240, 241, 0.5)" stroke-width="1"/></svg>');
+        }
+        
+        .message {
+            max-width: 75%;
+            padding: 12px 16px;
+            border-radius: 8px;
+            line-height: 1.5;
+            position: relative;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .user-message {
+            align-self: flex-end;
+            background: var(--accent);
+            color: white;
+            border-bottom-right-radius: 2px;
+        }
+        
+        .bot-message {
+            align-self: flex-start;
+            background: var(--light);
+            color: var(--dark);
+            border-bottom-left-radius: 2px;
+        }
+        
+        .message-time {
+            font-size: 0.7rem;
+            margin-top: 5px;
+            opacity: 0.8;
+            text-align: right;
+        }
+        
+        .chat-input {
+            padding: 20px;
+            background: var(--light);
+            border-top: 1px solid #ddd;
+            display: flex;
+            gap: 10px;
+        }
+        
+        input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+            outline: none;
+            transition: border 0.3s;
+        }
+        
+        input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+        }
+        
+        button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 0 20px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background 0.3s;
+        }
+        
+        button:hover {
+            background: #1a252f;
+        }
+        
+        .suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 15px 20px;
+            background: var(--light);
+            border-top: 1px solid #ddd;
+        }
+        
+        .suggestion {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            padding: 8px 15px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .suggestion:hover {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+        
+        footer {
+            padding: 15px 20px;
+            text-align: center;
+            background: var(--primary);
+            color: white;
+            font-size: 0.8rem;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                height: 100vh;
+                border-radius: 0;
+            }
+            
+            body {
+                padding: 0;
+            }
+            
+            .message {
+                max-width: 85%;
+            }
+            
+            .popup-content {
+                padding: 20px;
+            }
+            
+            .popup-content h2 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Introduction Popup -->
+    <div class="intro-popup" id="introPopup">
+        <div class="popup-content" id="popupContent">
+            <h2>Welcome to MechEng Pro</h2>
+            <p><span class="highlight">My name is Hammas Ahmad.</span> I'm a Mechanical Engineer from UET Lahore.</p>
+            <p>I made this chatbot for engineering students to assist with mechanical engineering concepts, calculations, and problem-solving.</p>
+            <p>Feel free to ask questions about thermodynamics, material science, CAD design, and more!</p>
+            <button class="popup-button" id="popupButton">Get Started</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <header>
+            <div class="logo">
+                <div class="logo-icon"><i class="fas fa-cogs"></i></div>
+                <h1>MechEng Pro Assistant</h1>
+            </div>
+            <div class="header-buttons">
+                <button id="infoButton"><i class="fas fa-info-circle"></i> About</button>
+            </div>
+        </header>
+        
+        <div class="chat-container">
+            <div class="chat-header">
+                <h2>Engineering Chat Support</h2>
+                <div class="status">
+                    <div class="status-dot"></div>
+                    <span>Made by Engr. Hammas</span>
+                </div>
+            </div>
+            
+            <div class="chat-messages" id="chatbox">
+                <div class="message bot-message">
+                    <p>Hello! I'm your Mechanical Engineering Assistant. How can I help you with your engineering queries today?</p>
+                    <div class="message-time">Just now</div>
+                </div>
+            </div>
+            
+         
+            <div class="chat-input">
+                <input type="text" id="userinput" placeholder="Type your engineering question here...">
+                <button id="sendButton"><i class="fas fa-paper-plane"></i> Send</button>
+            </div>
+        </div>
+        
+        <footer>
+            <p>MechEng Pro Assistant © 2023 | Created by Hammas Ahmad - UET Lahore</p>
+        </footer>
+    </div>
+
+    <script>
+        const chatbox = document.getElementById('chatbox');
+        const userInput = document.getElementById('userinput');
+        const sendButton = document.getElementById('sendButton');
+        const suggestions = document.querySelectorAll('.suggestion');
+        const introPopup = document.getElementById('introPopup');
+        const popupContent = document.getElementById('popupContent');
+        const popupButton = document.getElementById('popupButton');
+        const infoButton = document.getElementById('infoButton');
+        
+        // Function to add a message to the chat
+        function addMessage(text, isUser) {
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('message');
+            messageDiv.classList.add(isUser ? 'user-message' : 'bot-message');
+            
+            const messageText = document.createElement('p');
+            messageText.textContent = text;
+            
+            const messageTime = document.createElement('div');
+            messageTime.classList.add('message-time');
+            messageTime.textContent = getCurrentTime();
+            
+            messageDiv.appendChild(messageText);
+            messageDiv.appendChild(messageTime);
+            
+            chatbox.appendChild(messageDiv);
+            
+            // Scroll to bottom
+            chatbox.scrollTop = chatbox.scrollHeight;
+        }
+        
+        // Function to get current time in HH:MM format
+        function getCurrentTime() {
+            const now = new Date();
+            return `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+        }
+        
+        // Your original function to send message to backend
+        async function sendMessage() {
+            let input = userInput.value;
+            if(!input) return;
+
+            addMessage(input, true);
+            userInput.value = '';
+
+            // Show typing indicator
+            const typingIndicator = document.createElement('div');
+            typingIndicator.classList.add('message', 'bot-message');
+            typingIndicator.id = 'typingIndicator';
+            typingIndicator.innerHTML = '<p><i class="fas fa-circle"></i> <i class="fas fa-circle"></i> <i class="fas fa-circle"></i></p>';
+            chatbox.appendChild(typingIndicator);
+            chatbox.scrollTop = chatbox.scrollHeight;
+
+            try {
+                // Send request to backend (your original code)
+                let response = await fetch(`http://127.0.0.1:8000/chat?message=${encodeURIComponent(input)}`);
+                let data = await response.json();
+
+                // Remove typing indicator
+                document.getElementById('typingIndicator')?.remove();
+                
+                addMessage(data.reply, false);
+            } catch (error) {
+                // Remove typing indicator
+                document.getElementById('typingIndicator')?.remove();
+                
+                addMessage("Sorry, I'm having trouble connecting to the backend service. Please make sure your Python server is running.", false);
+                console.error("Error connecting to backend:", error);
+            }
+        }
+        
+        // Function to show the intro popup
+        function showIntroPopup() {
+            introPopup.classList.remove('fade-out');
+            popupContent.classList.remove('scale-down');
+            introPopup.style.display = 'flex';
+            setTimeout(() => {
+                introPopup.style.opacity = 1;
+                popupContent.style.transform = 'scale(1)';
+            }, 10);
+        }
+        
+        // Function to hide the intro popup
+        function hideIntroPopup() {
+            introPopup.classList.add('fade-out');
+            popupContent.classList.add('scale-down');
+            setTimeout(() => {
+                introPopup.style.display = 'none';
+            }, 500);
+        }
+        
+        // Event listeners
+        sendButton.addEventListener('click', sendMessage);
+        
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+        
+        suggestions.forEach(suggestion => {
+            suggestion.addEventListener('click', () => {
+                userInput.value = suggestion.textContent;
+                sendMessage();
+            });
+        });
+        
+        // Close popup when button is clicked
+        popupButton.addEventListener('click', hideIntroPopup);
+        
+        // Show info when info button is clicked
+        infoButton.addEventListener('click', showIntroPopup);
+        
+
+        // Show the intro popup when page loads
+        window.addEventListener('load', () => {
+            setTimeout(showIntroPopup, 500);
+        });
+    </script>
+</body>
+</html>
